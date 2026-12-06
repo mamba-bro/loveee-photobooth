@@ -28,3 +28,7 @@ loveee-photobooth/
 ├── app.js         # Webcam capture engine, synced lyrics timer, HTML5 Canvas strip merger & API client
 ├── october.mp3    # Background soundtrack file
 └── README.md      # Project documentation
+
+
+💛 A Small Note from the Creator
+"my long distance ended pretty badly but i wish the best for you both i hope you all can meetup and then go to an actual photobooth but let this one suffice until then!!"
