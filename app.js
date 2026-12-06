@@ -5,7 +5,7 @@
  */
 
 // 👉 PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL RIGHT HERE:
-const GAS_BACKEND_URL = "https://script.google.com/macros/s/AKfycbw07c_qgedgx31y5GypzY52F77pgj907YjjbEU1-ttRpOfjEuwsikmqWMsrQY7HvoqDEQ/exec";
+const GAS_BACKEND_URL = "https://script.google.com/macros/s/AKfycby0txB2GPSQbxrruvxzRCvANx1OZQOKirppVhXRsS46EB-uW3438d3JyvB0MGdWsOHh1w/exec";
 
 // Application State
 const state = {
