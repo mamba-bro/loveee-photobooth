@@ -77,7 +77,6 @@ function initMusicAndLyrics() {
     }
   };
 
-  // Start music automatically on the user's first tap/click anywhere on the site
   document.body.addEventListener("click", startPlayback, { once: true });
 
   toggleBtn.addEventListener("click", (e) => {
@@ -244,7 +243,6 @@ async function handleVerifyUserOtp() {
 
     state.verifiedEmail = verifyRes.email;
 
-    // If Partner 2, fetch Partner 1's 5 poses using the Secret Code
     if (state.role === "partner2") {
       statusEl.textContent = "Linking with Partner 1's Secret Code & loading their 5 poses...";
       const sessionRes = await callBackend({
@@ -332,7 +330,6 @@ function selectPoseSlot(index) {
     slot.classList.toggle("active", idx === index);
   });
 
-  // Update Partner 1's reference image for this pose if Partner 2
   if (state.role === "partner2" && state.partner1Photos[index]) {
     document.getElementById("partner1-ref-img").src = state.partner1Photos[index];
   }
@@ -356,7 +353,6 @@ function captureCurrentWebcamFrame() {
     ctx.scale(-1, 1);
   }
 
-  // Center-crop video to 4:3
   const vw = video.videoWidth || 640;
   const vh = video.videoHeight || 480;
   const targetRatio = 4 / 3;
@@ -399,7 +395,6 @@ async function runCountdownAndSnap(poseIndex) {
   const frameDataUrl = captureCurrentWebcamFrame();
   savePoseToSlot(poseIndex, frameDataUrl);
 
-  // Advance to next empty pose slot automatically
   const nextEmpty = state.myPhotos.findIndex(p => p === null);
   if (nextEmpty !== -1) {
     selectPoseSlot(nextEmpty);
@@ -460,7 +455,6 @@ async function handleFinishPoses() {
       btn.disabled = false;
     }
   } else {
-    // Partner 2 proceeds to the Custom Darkroom Studio
     showScreen("screen-studio");
     await renderFinalPhotoboothStrip();
   }
@@ -504,18 +498,15 @@ async function renderFinalPhotoboothStrip() {
   const W = canvas.width;   // 840
   const H = canvas.height;  // 1760
 
-  // 1. Fill Photobooth Strip Background Frame
   ctx.fillStyle = state.frameColor;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle inner vintage film border
   ctx.strokeStyle = state.textColor;
   ctx.globalAlpha = 0.2;
   ctx.lineWidth = 2;
   ctx.strokeRect(20, 20, W - 40, H - 40);
   ctx.globalAlpha = 1.0;
 
-  // Top Header Stamp on Strip
   ctx.fillStyle = state.textColor;
   ctx.font = "600 18px 'Inter', sans-serif";
   ctx.textAlign = "center";
@@ -524,15 +515,13 @@ async function renderFinalPhotoboothStrip() {
   const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toUpperCase();
   ctx.fillText(`${city1}  ↔  ${city2}   •   ${dateStr}`, W / 2, 62);
 
-  // 2. Draw 5 Rows of Side-by-Side Poses (Partner 1 on Left, Partner 2 on Right)
   const marginX = 44;
   const gapX = 16;
   const startY = 90;
   const rowGapY = 20;
-  const photoW = (W - marginX * 2 - gapX) / 2; // 368
-  const photoH = 276; // 4:3
+  const photoW = (W - marginX * 2 - gapX) / 2;
+  const photoH = 276;
 
-  // Apply chosen photographic filter
   let filterCss = "none";
   if (state.selectedFilter === "greyish") {
     filterCss = "grayscale(100%) contrast(1.08)";
@@ -564,7 +553,6 @@ async function renderFinalPhotoboothStrip() {
     ctx.restore();
   }
 
-  // 3. Draw Custom Romantic Caption & loveee.lol Stamp at the Bottom
   const customCaption = document.getElementById("custom-strip-text-input").value.trim() || "we fell in love in october";
   ctx.fillStyle = state.textColor;
   ctx.font = "italic 600 40px 'Cormorant Garamond', Georgia, serif";
@@ -632,7 +620,6 @@ function closeModal(id) {
   document.getElementById(id).classList.add("hidden");
 }
 
-// Data Recovery Flow
 async function handleRecoverSendOtp() {
   const email = document.getElementById("recover-email-input").value.trim();
   const statusEl = document.getElementById("recover-status-msg");
@@ -669,7 +656,6 @@ async function handleRecoverSubmit() {
   }
 }
 
-// Admin Portal Flow
 async function handleAdminSendOtp() {
   const email = document.getElementById("admin-email-input").value.trim();
   const statusEl = document.getElementById("admin-status-msg");
@@ -705,7 +691,6 @@ async function handleAdminVerify() {
     document.getElementById("admin-total-users").textContent = state.adminUsersCache.length;
     document.getElementById("admin-total-sessions").textContent = (res.sessions || []).length;
 
-    // Render saved emails
     const emailsBox = document.getElementById("admin-emails-list");
     emailsBox.innerHTML = state.adminUsersCache.map(u => `
       <div class="admin-row-item">
@@ -714,7 +699,6 @@ async function handleAdminVerify() {
       </div>
     `).join("") || "<p>No emails saved yet.</p>";
 
-    // Render sessions with 1-click Resend button
     const sessionsBox = document.getElementById("admin-sessions-list");
     sessionsBox.innerHTML = (res.sessions || []).map(s => `
       <div class="admin-row-item">
@@ -795,4 +779,55 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Upload Photo Fallback per pose
   document.getElementById("upload-pose-input").addEventListener("change", (e) => {
-    const file = e.target.files[
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 640;
+        c.height = 480;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 640, 480);
+        savePoseToSlot(state.currentPoseIndex, c.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("finish-poses-btn").addEventListener("click", handleFinishPoses);
+
+  document.getElementById("copy-link-btn").addEventListener("click", () => {
+    const input = document.getElementById("shareable-link-input");
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    document.getElementById("copy-link-btn").textContent = "Copied! ✨";
+    setTimeout(() => {
+      document.getElementById("copy-link-btn").textContent = "Copy Link";
+    }, 2200);
+  });
+
+  document.getElementById("submit-final-strip-btn").addEventListener("click", handleSubmitFinalStrip);
+
+  // Footer Modal Triggers
+  document.getElementById("open-recover-modal-btn").addEventListener("click", () => openModal("modal-recover"));
+  document.getElementById("open-admin-modal-btn").addEventListener("click", () => openModal("modal-admin"));
+
+  document.getElementById("recover-send-otp-btn").addEventListener("click", handleRecoverSendOtp);
+  document.getElementById("recover-submit-btn").addEventListener("click", handleRecoverSubmit);
+
+  document.getElementById("admin-send-otp-btn").addEventListener("click", handleAdminSendOtp);
+  document.getElementById("admin-verify-btn").addEventListener("click", handleAdminVerify);
+  document.getElementById("send-broadcast-btn").addEventListener("click", handleAdminBroadcast);
+
+  document.getElementById("copy-all-emails-btn").addEventListener("click", () => {
+    const allEmails = state.adminUsersCache.map(u => u.email).join(", ");
+    navigator.clipboard.writeText(allEmails);
+    document.getElementById("copy-all-emails-btn").textContent = "✅ Copied!";
+    setTimeout(() => {
+      document.getElementById("copy-all-emails-btn").textContent = "📋 Copy All Emails";
+    }, 2000);
+  });
+});
