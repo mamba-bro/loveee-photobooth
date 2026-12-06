@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>loveee.lol — October Long-Distance Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Floating Autumn Leaves / Warm Sparkle Particles -->
+  <div id="autumn-particles" aria-hidden="true"></div>
+
+  <!-- Camera Flash Overlay -->
+  <div id="camera-flash" class="camera-flash"></div>
+
+  <!-- Background Audio ("we fell in love in october" by girl in red) -->
+  <audio id="bg-music" src="october.mp3" loop preload="auto"></audio>
+
+  <!-- Floating Vinyl Mini-Player & Synced Lyrics Bar -->
+  <div class="music-bar" id="music-bar">
+    <button id="music-toggle-btn" class="vinyl-btn" title="Play / Pause Music">
+      <div class="vinyl-disc" id="vinyl-disc">
+        <div class="vinyl-center"></div>
+      </div>
+    </button>
+    <div class="lyrics-display-wrap">
+      <span class="song-meta">girl in red • we fell in love in october</span>
+      <p id="synced-lyric-line" class="synced-lyric">Tap anywhere to start the autumn soundtrack...</p>
+    </div>
+    <button id="mute-toggle-btn" class="mute-btn" title="Mute / Unmute">🔊</button>
+  </div>
+
+  <!-- Top Brand Navigation -->
+  <header class="site-header">
+    <div class="brand-logo" onclick="showScreen('screen-landing')">
+      <span class="brand-dot"></span> loveee.lol
+    </div>
+    <div class="header-tagline">long distance film booth • est. october</div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ======================================================================
+         SCREEN 1: FIRST PAGE (STORY, GUIDE, PERSONAL NOTE & ENTER BUTTON)
+         ====================================================================== -->
+    <section id="screen-landing" class="screen active">
+      
+      <!-- Banner shown automatically if Partner 2 opens a shared ?code=OCT-xxxx link -->
+      <div id="incoming-code-banner" class="incoming-code-banner hidden">
+        <span class="pulse-heart">💌</span>
+        <div>
+          <strong>Secret Code Detected (<span id="banner-code-text"></span>)</strong>
+          <p>Your partner has already taken their 5 poses and is waiting for you inside the booth!</p>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <p class="eyebrow">A VIRTUAL PHOTOBOOTH FOR TWO HEARTS APART</p>
+        <h1 class="hero-title">
+          Five poses across the miles.<br />
+          <em>One strip developed in your inbox.</em>
+        </h1>
+        <p class="hero-subtitle">
+          Because being cities or oceans apart shouldn’t stop you from squeezing into a vintage photobooth together while autumn music plays in the background.
+        </p>
+
+        <!-- How Everything Works Guide -->
+        <div class="guide-grid">
+          <div class="guide-step">
+            <span class="step-num">01</span>
+            <h3>Verify & Step Inside</h3>
+            <p>Sign in with your Gmail using a quick 6-digit one-time code so your photos and secret code stay uniquely tied to you two.</p>
+          </div>
+
+          <div class="guide-step">
+            <span class="step-num">02</span>
+            <h3>Partner 1 Takes 5 Poses</h3>
+            <p>Snap your 5 photobooth poses from your phone, laptop, tablet, or PC, seal a hidden love note, and get your secret shareable link.</p>
+          </div>
+
+          <div class="guide-step">
+            <span class="step-num">03</span>
+            <h3>Partner 2 Matches Beside You</h3>
+            <p>When your partner opens your link, your 5 poses appear right beside their live camera so you can complete half-hearts and match poses.</p>
+          </div>
+
+          <div class="guide-step">
+            <span class="step-num">04</span>
+            <h3>Darkroom Filters & Gmail Delivery</h3>
+            <p>The second partner picks the vintage filter and custom bottom text, hits submit, and within 5–10 minutes both Gmails receive the developed strip & sealed notes.</p>
+          </div>
+        </div>
+
+        <!-- Enter Photobooth Call-To-Action with Animated Pointing Arrow -->
+        <div class="enter-cta-zone">
+          <p class="arrow-helper-text">Click the button below to step behind the curtain</p>
+          <div class="bouncing-arrow" aria-hidden="true">↓</div>
+          <button id="enter-booth-btn" class="primary-btn enter-booth-btn">
+            Enter Photobooth ✨
+          </button>
+        </div>
+
+        <!-- Personal Note on the Bottom-Left Side of the First Page -->
+        <div class="first-page-bottom-row">
+          <p class="creator-personal-note">
+            my long distance ended pretty badly but i wish the best for you both i hope you all can meetup and then go to an actual photobooth but let this one suffice until then!!
+          </p>
+        </div>
+      </div>
+
+      <!-- Very Bottom Footer Links: Request Your Data & Admin Portal -->
+      <footer class="landing-footer">
+        <button class="footer-link-btn" id="open-recover-modal-btn">Request Your Data / Lost Photos</button>
+        <span class="footer-sep">•</span>
+        <button class="footer-link-btn" id="open-admin-modal-btn">Admin Portal</button>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: GMAIL OTP LOGIN & PARTNER ROLE SELECTION
+         ====================================================================== -->
+    <section id="screen-auth" class="screen">
+      <div class="glass-card auth-card">
+        <p class="eyebrow">STEP 1 • VERIFY YOUR GMAIL</p>
+        <h2 class="section-title">Whose turn is it in the booth?</h2>
+        <p class="section-desc">
+          We verify your Gmail with a one-time password so your session JSON and photo strip never get mixed up with anyone else's.
+        </p>
+
+        <!-- Role Toggle -->
+        <div class="role-selector">
+          <button type="button" class="role-tab active" id="role-partner1-btn" onclick="selectRole('partner1')">
+            <strong>I’m Partner 1</strong>
+            <span>Starting a new 5-pose strip</span>
+          </button>
+          <button type="button" class="role-tab" id="role-partner2-btn" onclick="selectRole('partner2')">
+            <strong>I’m Partner 2</strong>
+            <span>I have a Secret Code / Link</span>
+          </button>
+        </div>
+
+        <!-- Secret Code Input (Visible for Partner 2) -->
+        <div id="secret-code-input-group" class="form-group hidden">
+          <label for="secret-code-input">Partner 1’s Secret Code</label>
+          <input type="text" id="secret-code-input" placeholder="e.g. OCT-4829" class="text-input code-field" />
+        </div>
+
+        <!-- Gmail Address Input -->
+        <div class="form-group">
+          <label for="user-email-input">Your Gmail Address</label>
+          <div class="input-with-btn">
+            <input type="email" id="user-email-input" placeholder="you@gmail.com" class="text-input" />
+            <button type="button" id="send-otp-btn" class="secondary-btn">Send OTP</button>
+          </div>
+        </div>
+
+        <!-- OTP Input (Shown after sending OTP) -->
+        <div id="otp-verify-group" class="form-group hidden">
+          <label for="user-otp-input">Enter 6-Digit OTP from your Gmail</label>
+          <div class="input-with-btn">
+            <input type="text" id="user-otp-input" maxlength="6" placeholder="123456" class="text-input otp-field" />
+            <button type="button" id="verify-otp-btn" class="primary-btn">Verify & Enter</button>
+          </div>
+        </div>
+
+        <p id="auth-status-msg" class="status-msg"></p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: THE 5-POSE PHOTOBOOTH (SIDE-BY-SIDE POSE MATCHING)
+         ====================================================================== -->
+    <section id="screen-booth" class="screen">
+      <div class="glass-card booth-card">
+        <div class="booth-top-bar">
+          <div>
+            <p class="eyebrow" id="booth-role-badge">PARTNER 1 • RECORDING 5 POSES</p>
+            <h2 class="section-title" id="booth-heading">Strike Your 5 Poses</h2>
+          </div>
+          <div class="pose-counter-pill">
+            Pose <span id="current-pose-num">1</span> of 5
+          </div>
+        </div>
+
+        <!-- Side-by-Side Stage: Partner 1's Pose (Shown to Partner 2) + Live Camera -->
+        <div class="booth-stage" id="booth-stage">
+          
+          <!-- Partner 1's Reference Pose Box (Visible when Partner 2 is shooting) -->
+          <div id="partner1-reference-box" class="reference-cam-box hidden">
+            <div class="cam-label">Partner 1’s Pose #<span id="ref-pose-num">1</span></div>
+            <img id="partner1-ref-img" src="" alt="Partner 1 Pose" />
+            <div class="half-heart-hint">Match their pose right beside you →</div>
+          </div>
+
+          <!-- Active User's Live Webcam Box -->
+          <div class="live-cam-box">
+            <div class="cam-label">Your Camera • Pose #<span id="live-pose-num">1</span></div>
+            <video id="webcam-video" autoplay playsinline muted class="mirrored"></video>
+            <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
+            <div class="alignment-guide-line" title="Edge alignment guide"></div>
+          </div>
+
+        </div>
+
+        <!-- Camera Controls -->
+        <div class="camera-controls">
+          <button type="button" id="snap-pose-btn" class="primary-btn snap-btn">
+            📸 Snap Pose #<span id="snap-btn-pose-num">1</span> (3s Timer)
+          </button>
+          <button type="button" id="auto-5-poses-btn" class="secondary-btn">
+            ⚡ Auto-Shoot All 5 Poses
+          </button>
+          <button type="button" id="flip-mirror-btn" class="ghost-btn" title="Flip Mirror">
+            🪞 Flip Mirror
+          </button>
+          <label class="ghost-btn upload-fallback-label" title="Upload photo if camera is unavailable">
+            📁 Upload Photo Instead
+            <input type="file" id="upload-pose-input" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <!-- 5 Pose Thumbnails (Click any slot to retake that single pose!) -->
+        <div class="pose-strip-preview-bar">
+          <p class="small-hint">Taken Poses (Click any pose 1–5 below to retake just that shot):</p>
+          <div class="pose-slots-grid" id="pose-slots-grid">
+            <div class="pose-slot active" data-index="0" onclick="selectPoseSlot(0)"><span>Pose 1</span><img id="thumb-0" class="hidden" /></div>
+            <div class="pose-slot" data-index="1" onclick="selectPoseSlot(1)"><span>Pose 2</span><img id="thumb-1" class="hidden" /></div>
+            <div class="pose-slot" data-index="2" onclick="selectPoseSlot(2)"><span>Pose 3</span><img id="thumb-2" class="hidden" /></div>
+            <div class="pose-slot" data-index="3" onclick="selectPoseSlot(3)"><span>Pose 4</span><img id="thumb-3" class="hidden" /></div>
+            <div class="pose-slot" data-index="4" onclick="selectPoseSlot(4)"><span>Pose 5</span><img id="thumb-4" class="hidden" /></div>
+          </div>
+        </div>
+
+        <!-- City Stamp & Secret Sealed Letter -->
+        <div class="personalize-notes-box">
+          <div class="form-group">
+            <label for="user-city-input">Your City or Initials (for the vintage film stamp)</label>
+            <input type="text" id="user-city-input" maxlength="20" placeholder="e.g. NYC, DELHI, or A." class="text-input" />
+          </div>
+          <div class="form-group">
+            <label for="user-secret-note">💌 Secret Sealed Note for your partner (kept hidden until the email arrives!)</label>
+            <textarea id="user-secret-note" rows="2" maxlength="280" placeholder="Write something sweet they'll only see when the film develops in your Gmail..." class="text-input"></textarea>
+          </div>
+        </div>
+
+        <p id="booth-status-msg" class="status-msg"></p>
+
+        <div class="booth-footer-actions">
+          <button type="button" id="finish-poses-btn" class="primary-btn large-btn" disabled>
+            Lock In My 5 Poses →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4A: PARTNER 1 SHARE LINK & SECRET CODE SCREEN
+         ====================================================================== -->
+    <section id="screen-share" class="screen">
+      <div class="glass-card share-card">
+        <div class="success-icon">💌</div>
+        <p class="eyebrow">PARTNER 1 COMPLETE • SAVED TO DATABASE</p>
+        <h2 class="section-title">Your 5 poses are locked in!</h2>
+        <p class="section-desc">
+          Send this link (or Secret Code) to your partner. When they open it, your 5 poses will show up right next to their camera so they can take their 5 matching poses!
+        </p>
+
+        <div class="secret-code-display-box">
+          <span class="code-label">YOUR SECRET LINKING CODE</span>
+          <div id="generated-secret-code" class="big-secret-code">OCT-0000</div>
+        </div>
+
+        <div class="form-group">
+          <label>Direct Share Link for Your Partner</label>
+          <div class="input-with-btn">
+            <input type="text" id="shareable-link-input" readonly class="text-input" />
+            <button type="button" id="copy-link-btn" class="primary-btn">Copy Link</button>
+          </div>
+        </div>
+
+        <p class="small-hint" style="margin-top:18px;">
+          Once your partner finishes their 5 poses and hits submit, both of your Gmails will automatically receive the developed photobooth strip and your sealed letters!
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4B: PARTNER 2 DARKROOM STUDIO (FILTERS & CUSTOM STRIP TEXT)
+         ====================================================================== -->
+    <section id="screen-studio" class="screen">
+      <div class="glass-card studio-card">
+        <p class="eyebrow">FINAL STEP • THE DARKROOM STUDIO</p>
+        <h2 class="section-title">Customize Your Photobooth Strip</h2>
+        <p class="section-desc">
+          Pick a vintage film filter, choose your border tone, and write the custom text you want printed at the bottom of your photobooth strip.
+        </p>
+
+        <div class="studio-layout">
+          <!-- Left: Live Rendered Photobooth Strip Canvas -->
+          <div class="strip-canvas-preview-wrap">
+            <canvas id="final-strip-canvas" width="840" height="1760"></canvas>
+          </div>
+
+          <!-- Right: Filter, Frame Color & Custom Text Controls -->
+          <div class="studio-controls-panel">
+            
+            <div class="form-group">
+              <label>1. Choose Photobooth Film Filter</label>
+              <div class="filter-pills" id="filter-pills">
+                <button type="button" class="filter-pill active" data-filter="original" onclick="setStripFilter('original')">✨ Original Warm</button>
+                <button type="button" class="filter-pill" data-filter="greyish" onclick="setStripFilter('greyish')">🖤 Classic Greyish (B&W)</button>
+                <button type="button" class="filter-pill" data-filter="october" onclick="setStripFilter('october')">🍂 October Vintage Sepia</button>
+                <button type="button" class="filter-pill" data-filter="rosewood" onclick="setStripFilter('rosewood')">🌹 Soft Rosewood</button>
+                <button type="button" class="filter-pill" data-filter="retro90s" onclick="setStripFilter('retro90s')">🎞️ 90s Film Contrast</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>2. Choose Strip Frame Border</label>
+              <div class="filter-pills" id="frame-pills">
+                <button type="button" class="filter-pill active" data-frame="#fcf7f2" onclick="setStripFrame('#fcf7f2', '#2e1b17')">Cream Paper</button>
+                <button type="button" class="filter-pill" data-frame="#181312" onclick="setStripFrame('#181312', '#f5ebe4')">Film Noir Black</button>
+                <button type="button" class="filter-pill" data-frame="#f3dfe0" onclick="setStripFrame('#f3dfe0', '#3d1e20')">Dusty Rose</button>
+                <button type="button" class="filter-pill" data-frame="#36221d" onclick="setStripFrame('#36221d', '#f7ece4')">Autumn Espresso</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="custom-strip-text-input">3. Custom Text on Bottom of Photobooth Strip</label>
+              <input type="text" id="custom-strip-text-input" maxlength="55" value="we fell in love in october" placeholder="Write anything for your strip..." class="text-input" oninput="renderFinalPhotoboothStrip()" />
+            </div>
+
+            <p id="studio-status-msg" class="status-msg"></p>
+
+            <button type="button" id="submit-final-strip-btn" class="primary-btn large-btn" style="width:100%;margin-top:12px;">
+              💌 Submit & Send to Our Gmails
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 5: DEVELOPING IN GMAIL SUCCESS SCREEN (5–10 MINS MESSAGE)
+         ====================================================================== -->
+    <section id="screen-developing" class="screen">
+      <div class="glass-card share-card">
+        <div class="developing-icon">🎞️</div>
+        <p class="eyebrow">DARKROOM FILM DEVELOPING</p>
+        <h2 class="section-title">Check your Gmail!</h2>
+        <p class="developing-main-copy">
+          See your Gmail — you will find your photobooth strip generated, developed, and sent to both of you via Gmail in the next <strong>5–10 minutes</strong>!
+        </p>
+        <p class="section-desc">
+          Both of your secret sealed notes and your high-resolution 5-pose strip are inside the email. Don’t forget to check your Inbox (or Promotions/Updates tab).
+        </p>
+        <button type="button" class="secondary-btn" onclick="window.location.href='/'">
+          ← Back to First Page
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL 1: REQUEST YOUR DATA / RECOVER LOST PHOTOS
+       ======================================================================== -->
+  <div id="modal-recover" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeModal('modal-recover')">✕</button>
+      <p class="eyebrow">DATA RECOVERY & SUPPORT</p>
+      <h3>Request Your Previous Photobooth Strips</h3>
+      <p class="modal-desc">
+        Accidentally deleted your email? Verify your Gmail with a quick OTP and we’ll automatically find and re-send every photobooth strip linked to your address (or forward your request to us).
+      </p>
+
+      <div class="form-group">
+        <label>Your Gmail Address</label>
+        <div class="input-with-btn">
+          <input type="email" id="recover-email-input" placeholder="you@gmail.com" class="text-input" />
+          <button type="button" id="recover-send-otp-btn" class="secondary-btn">Send OTP</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>6-Digit Verification OTP</label>
+        <input type="text" id="recover-otp-input" maxlength="6" placeholder="123456" class="text-input" />
+      </div>
+
+      <div class="form-group">
+        <label>Optional Note / Request for Admin</label>
+        <textarea id="recover-msg-input" rows="2" placeholder="Leave blank to just auto-resend your previous photos, or write a message..." class="text-input"></textarea>
+      </div>
+
+      <p id="recover-status-msg" class="status-msg"></p>
+      <button type="button" id="recover-submit-btn" class="primary-btn" style="width:100%;">
+        Verify & Send My Previous Photos
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: UNHACKABLE ADMIN PORTAL (SERVER-SIDE GMAIL OTP)
+       ======================================================================== -->
+  <div id="modal-admin" class="modal-backdrop hidden">
+    <div class="modal-card admin-modal-card">
+      <button class="modal-close-btn" onclick="closeModal('modal-admin')">✕</button>
+      <p class="eyebrow">PROTECTED SERVER-SIDE AUTH</p>
+      <h3>loveee.lol Admin Portal</h3>
+
+      <!-- Admin Login View -->
+      <div id="admin-login-view">
+        <p class="modal-desc">
+          Zero passwords are stored in the website code. Enter the authorized Admin Gmail to receive a server-side 6-digit login OTP.
+        </p>
+        <div class="form-group">
+          <label>Admin Gmail</label>
+          <div class="input-with-btn">
+            <input type="email" id="admin-email-input" placeholder="admin@gmail.com" class="text-input" />
+            <button type="button" id="admin-send-otp-btn" class="secondary-btn">Send Admin OTP</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Admin 6-Digit OTP</label>
+          <div class="input-with-btn">
+            <input type="text" id="admin-otp-input" maxlength="6" placeholder="123456" class="text-input" />
+            <button type="button" id="admin-verify-btn" class="primary-btn">Unlock Portal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Dashboard View (Unlocked only after Server OTP verification) -->
+      <div id="admin-dashboard-view" class="hidden">
+        <div class="admin-stats-row">
+          <div class="stat-box">
+            <span class="stat-num" id="admin-total-users">0</span>
+            <span class="stat-label">Saved User Gmails</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="admin-total-sessions">0</span>
+            <span class="stat-label">Photobooth Sessions</span>
+          </div>
+        </div>
+
+        <!-- Master Saved Gmails List -->
+        <div class="admin-section">
+          <div class="admin-section-header">
+            <h4>All Saved User Gmails (all_users_emails.json)</h4>
+            <button type="button" id="copy-all-emails-btn" class="secondary-btn small-btn">📋 Copy All Emails</button>
+          </div>
+          <div id="admin-emails-list" class="admin-scroll-box"></div>
+        </div>
+
+        <!-- Saved Sessions Archive -->
+        <div class="admin-section">
+          <h4>Photobooth Sessions Archive</h4>
+          <div id="admin-sessions-list" class="admin-scroll-box"></div>
+        </div>
+
+        <!-- Product Announcement Broadcast Mailer -->
+        <div class="admin-section">
+          <h4>📢 Send Product / Website Announcement to All Saved Gmails</h4>
+          <input type="text" id="broadcast-subject" placeholder="Email Subject (e.g. We just launched something new!)" class="text-input" style="margin-bottom:8px;" />
+          <textarea id="broadcast-message" rows="3" placeholder="Write your announcement message to everyone..." class="text-input" style="margin-bottom:8px;"></textarea>
+          <button type="button" id="send-broadcast-btn" class="primary-btn small-btn">Send Announcement to All Users</button>
+        </div>
+      </div>
+
+      <p id="admin-status-msg" class="status-msg"></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
