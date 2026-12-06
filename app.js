@@ -434,7 +434,7 @@ async function handleFinishPoses() {
   if (state.role === "partner1") {
     btn.disabled = true;
     btn.textContent = "Saving your 5 poses to database...";
-    statusEl.textContent = "Creating your Secret Code & JSON file...";
+    statusEl.textContent = "Creating your Secret Code...";
 
     try {
       const res = await callBackend({
