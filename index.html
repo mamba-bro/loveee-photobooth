@@ -1,479 +1,474 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>loveee.lol — An Online Photobooth</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>loveee.lol – A photobooth strip for two people in two places</title>
+<meta name="description" content="Take five matching poses from different cities. We stitch them into one photobooth strip and email it to you both.">
+<meta property="og:title" content="loveee.lol – A photobooth strip for two people in two places">
+<meta property="og:description" content="Take five matching poses from different cities and get one photobooth strip in your inbox.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://loveee.lol">
+<meta name="theme-color" content="#f4e9de">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4e9de;--card:#fbf5ee;--ink:#2a1a1c;--soft:#6b5456;--line:#dfcdbd;--wine:#7a2e3a;--wine2:#5f2029;--gold:#b98a4e;--serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);min-height:100vh}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15}
+h1{font-size:clamp(2.2rem,6vw,3.8rem)}h2{font-size:clamp(1.7rem,4vw,2.3rem);margin-bottom:.5rem}
+h1 em{font-weight:400}
+p.lead{color:var(--soft);max-width:34rem;margin:1rem 0 1.6rem}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 0}
+.logo{font:500 1.4rem var(--serif);background:none;border:0;cursor:pointer}
+.btn{background:var(--wine);color:#fff;border:0;border-radius:999px;padding:.8rem 1.6rem;font-weight:600;cursor:pointer;transition:background .2s}
+.btn:hover:not(:disabled){background:var(--wine2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.alt:hover:not(:disabled){background:#efe1d3}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(1.3rem,4vw,2.4rem);max-width:34rem;margin:1rem auto 3rem}
+.card.wide{max-width:50rem}
+label{display:block;font-weight:500;font-size:.9rem;margin:1rem 0 .3rem}
+input[type=text],input[type=email],textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:flex;gap:.6rem}.row>input{flex:1;min-width:0}
+.msg{min-height:1.4rem;margin:.8rem 0;font-size:.92rem;color:var(--wine)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1.2rem 0 0}
+.seg button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.8rem;cursor:pointer;text-align:left}
+.seg button[aria-pressed=true]{border-color:var(--wine);background:#f8e9e4}
+.seg small{display:block;color:var(--soft)}
+/* gate */
+#gate{position:fixed;inset:0;z-index:50;background:var(--paper);display:grid;place-items:center;text-align:center;padding:1.5rem}
+#gate p{color:var(--soft);margin:.8rem auto 1.8rem;max-width:26rem}
+/* hero strip */
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:2.5rem;align-items:center;padding:2rem 0 3rem}
+.strip{justify-self:center;transform:rotate(3deg);width:min(250px,70vw);filter:drop-shadow(0 18px 22px rgba(42,26,28,.25))}
+.strip svg{display:block;width:100%;height:auto}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;border-top:1px solid var(--line);padding:2rem 0}
+.how h3{font-size:1.15rem;margin-bottom:.3rem}.how p{color:var(--soft);font-size:.95rem}
+footer{padding:1rem 0 5rem;color:var(--soft);font-size:.85rem;display:flex;gap:1rem;flex-wrap:wrap}
+.banner{background:#f8e9e4;border:1px solid #d9a99f;border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem}
+/* booth */
+.stage{display:grid;gap:.8rem;margin:1rem 0}.stage.two{grid-template-columns:1fr 1fr}
+.cam{position:relative;aspect-ratio:4/3;background:#1d1214;border-radius:12px;overflow:hidden}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover}.mir{transform:scaleX(-1)}
+.tag{position:absolute;top:8px;left:8px;background:rgba(29,18,20,.75);color:#fff;font-size:.78rem;padding:.2rem .7rem;border-radius:999px}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:500 5rem var(--serif);color:#fff;background:rgba(29,18,20,.4)}
+.ctl{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:1rem 0}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.slot{aspect-ratio:4/3;border:2px dashed var(--line);border-radius:8px;overflow:hidden;background:#efe1d3;cursor:pointer;padding:0;position:relative;font-size:.75rem;color:var(--soft)}
+.slot[aria-pressed=true]{border:2px solid var(--wine)}.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.code{font:500 2.2rem var(--serif);color:var(--wine);text-align:center;border:1.5px dashed var(--wine);border-radius:14px;padding:.8rem;margin:1rem 0;letter-spacing:.05em}
+.studio{display:grid;grid-template-columns:260px 1fr;gap:1.6rem;align-items:start}
+#strip{width:100%;height:auto;box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pills button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.4rem .9rem;cursor:pointer;font-size:.88rem}
+.pills button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+#music{position:fixed;right:1rem;bottom:1rem;z-index:60;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:.55rem 1.1rem;font-size:.85rem;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--line);border-radius:18px;padding:1.6rem;max-width:30rem;width:92vw;margin:auto;background:var(--card)}
+dialog::backdrop{background:rgba(42,26,28,.55)}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.strip{order:-1;width:170px}.studio{grid-template-columns:1fr}.stage.two{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
+<audio id="bgm" src="music.mp3" loop preload="none"></audio>
 
-  <!-- Floating Autumn Leaves / Warm Sparkle Particles -->
-  <div id="autumn-particles" aria-hidden="true"></div>
-
-  <!-- Camera Flash Overlay -->
-  <div id="camera-flash" class="camera-flash"></div>
-
-  <!-- Background Audio ("we fell in love in october" by girl in red) -->
-  <audio id="bg-music" src="october.mp3" loop preload="auto"></audio>
-
-  <!-- Floating Vinyl Mini-Player & Synced Lyrics Bar -->
-  <div class="music-bar" id="music-bar">
-    <button id="music-toggle-btn" class="vinyl-btn" title="Play / Pause Music">
-      <div class="vinyl-disc" id="vinyl-disc">
-        <div class="vinyl-center"></div>
-      </div>
-    </button>
-    <div class="lyrics-display-wrap">
-      <span class="song-meta">girl in red • we fell in love in october</span>
-      <p id="synced-lyric-line" class="synced-lyric">Tap anywhere to Tap anywhere to play the music...</p>
-    </div>
-    <button id="mute-toggle-btn" class="mute-btn" title="Mute / Unmute">🔊</button>
+<div id="gate">
+  <div>
+    <h1>loveee.lol</h1>
+    <p>A photobooth for two people in two places. Turn your sound on for the full experience; you can mute it any time.</p>
+    <button class="btn" id="enter">Enter the booth</button>
   </div>
+</div>
 
-  <!-- Top Brand Navigation -->
-  <header class="site-header">
-    <div class="brand-logo" onclick="showScreen('screen-landing')">
-      <span class="brand-dot"></span> loveee.lol
+<button id="music" aria-pressed="true" hidden>Music on</button>
+
+<div class="wrap">
+<header><button class="logo" id="home">loveee.lol</button></header>
+
+<main>
+<section id="s-home" class="screen">
+  <div id="banner" class="banner" hidden>Your partner already took their poses. Enter the booth to match them. Code: <strong id="bcode"></strong></div>
+  <div class="hero">
+    <div>
+      <h1>One photobooth strip, <em>two cities.</em></h1>
+      <p class="lead">Take five poses on your own. Your partner matches each one on their side of the world. We combine them into a single strip and email it to you both.</p>
+      <button class="btn" id="start">Start a strip</button>
+      <p style="margin-top:1rem"><button class="link" id="have">I have a code from my partner</button></p>
     </div>
-    <div class="header-tagline">film booth </div>
-  </header>
+    <div class="strip" role="img" aria-label="Illustration of a photobooth strip: two people in different time zones posing together, ending with a heart across the frames">
+<svg viewBox="0 0 242 484" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="svc"><rect width="104" height="78"/></clipPath>
+<g id="svbgL"><rect width="104" height="78" fill="#ecd0ae"/><circle cx="86" cy="16" r="9" fill="#f6dd9c"/><rect y="62" width="104" height="16" fill="#d9b48a"/></g>
+<g id="svbgR"><rect width="104" height="78" fill="#4a3347"/><circle cx="18" cy="15" r="8" fill="#f3e3c3"/><circle cx="22" cy="13" r="7" fill="#4a3347"/><circle cx="60" cy="10" r="1" fill="#f3e3c3"/><circle cx="88" cy="22" r="1" fill="#f3e3c3"/><circle cx="76" cy="8" r=".8" fill="#f3e3c3"/><rect y="62" width="104" height="16" fill="#38273a"/></g>
+<g id="svA"><ellipse cy="5" rx="16" ry="18" fill="#3a2420"/><ellipse cy="38" rx="30" ry="22" fill="#7a2e3a"/><rect x="-5" y="10" width="10" height="12" fill="#d99f76"/><circle r="13" fill="#e3ae86"/><path d="M-14-2Q-13-16 0-16Q13-16 14-2Q5-9-14-2Z" fill="#3a2420"/></g>
+<g id="svB"><ellipse cy="38" rx="30" ry="22" fill="#e9d9c4"/><rect x="-5" y="10" width="10" height="12" fill="#b9784f"/><circle r="13" fill="#c68a62"/><path d="M-14-2Q-15-17 0-16Q15-17 14-2Q8-10 0-9Q-8-10-14-2Z" fill="#1f1516"/></g>
+<g id="svfo"><circle cx="-5" cy="-1" r="1.4" fill="#2a1a1c"/><circle cx="5" cy="-1" r="1.4" fill="#2a1a1c"/><path d="M-5 4Q0 9 5 4" stroke="#2a1a1c" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>
+<g id="svfc"><path d="M-7-1Q-5 1-3-1M3-1Q5 1 7-1M-5 4Q0 9 5 4" stroke="#2a1a1c" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="-8" cy="3" r="2.2" fill="#e58b8b" opacity=".55"/><circle cx="8" cy="3" r="2.2" fill="#e58b8b" opacity=".55"/></g>
+<path id="svh" d="M0 10C-14-2-10-14 0-6C10-14 14-2 0 10Z" fill="#c8424f"/>
+</defs>
+<rect width="242" height="484" fill="#fffaf4"/>
+<text x="121" y="20" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="8" font-weight="600" letter-spacing="1.5" fill="#2e1b17">DELHI  &amp;  LONDON</text>
+<g transform="translate(14 30)" clip-path="url(#svc)"><use href="#svbgL"/><g transform="translate(52 32) rotate(0)"><use href="#svA"/><use href="#svfo"/></g></g>
+<g transform="translate(124 30)" clip-path="url(#svc)"><use href="#svbgR"/><g transform="translate(52 32) rotate(0)"><use href="#svB"/><use href="#svfo"/></g></g>
+<g transform="translate(14 114)" clip-path="url(#svc)"><use href="#svbgL"/><g transform="translate(58 32) rotate(8)"><use href="#svA"/><use href="#svfo"/></g></g>
+<g transform="translate(124 114)" clip-path="url(#svc)"><use href="#svbgR"/><g transform="translate(46 32) rotate(-8)"><use href="#svB"/><use href="#svfo"/></g><use href="#svh" transform="translate(16 18) scale(0.5)"/><use href="#svh" transform="translate(88 14) scale(0.35)"/></g>
+<g transform="translate(14 198)" clip-path="url(#svc)"><use href="#svbgL"/><g transform="translate(44 32) rotate(0)"><use href="#svA"/><use href="#svfo"/></g><use href="#svh" transform="translate(104 42) scale(1.7)"/></g>
+<g transform="translate(124 198)" clip-path="url(#svc)"><use href="#svbgR"/><g transform="translate(60 32) rotate(0)"><use href="#svB"/><use href="#svfo"/></g><use href="#svh" transform="translate(0 42) scale(1.7)"/></g>
+<g transform="translate(14 282)" clip-path="url(#svc)"><use href="#svbgL"/><g transform="translate(56 32) rotate(6)"><use href="#svA"/><use href="#svfc"/></g><use href="#svh" transform="translate(20 18) scale(0.45)"/></g>
+<g transform="translate(124 282)" clip-path="url(#svc)"><use href="#svbgR"/><g transform="translate(48 32) rotate(-6)"><use href="#svB"/><use href="#svfc"/></g><use href="#svh" transform="translate(84 20) scale(0.45)"/></g>
+<g transform="translate(14 366)" clip-path="url(#svc)"><use href="#svbgL"/><g transform="translate(60 32) rotate(11)"><use href="#svA"/><use href="#svfo"/></g><use href="#svh" transform="translate(104 34) scale(0.8)"/></g>
+<g transform="translate(124 366)" clip-path="url(#svc)"><use href="#svbgR"/><g transform="translate(44 32) rotate(-11)"><use href="#svB"/><use href="#svfo"/></g><use href="#svh" transform="translate(0 34) scale(0.8)"/></g>
+<text x="121" y="468" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="13" fill="#2e1b17">“wish you were here”</text>
+</svg></div>
+  </div>
+  <div class="how">
+    <div><h3>1. Take five poses</h3><p>Use your camera, or upload photos. Add your city and a private note.</p></div>
+    <div><h3>2. Send your code</h3><p>Share the link with your partner. Your photos stay hidden until they join.</p></div>
+    <div><h3>3. They match you</h3><p>Their camera sits beside your photo, so poses line up.</p></div>
+    <div><h3>4. Keep the strip</h3><p>Pick a filter and frame. You both get the strip and both notes by email.</p></div>
+  </div>
+  <footer><span>Made for people who miss each other.</span><button class="link" id="recover">Resend my strips</button></footer>
+</section>
 
-  <main class="main-container">
+<section id="s-auth" class="screen" hidden>
+  <div class="card">
+    <h2>Verify your email</h2>
+    <p class="lead" style="margin:.3rem 0 0">We send a 6-digit code so your photos stay linked to you. Check spam if it doesn't arrive.</p>
+    <div class="seg">
+      <button id="r1" aria-pressed="true">I'm starting<small>I'll take the first poses</small></button>
+      <button id="r2" aria-pressed="false">I'm joining<small>I have a code</small></button>
+    </div>
+    <div id="codeBox" hidden><label for="codeIn">Your partner's code</label><input type="text" id="codeIn" placeholder="PHOTOBOOTH-1234" autocomplete="off"></div>
+    <label for="email">Your email</label>
+    <div class="row"><input type="email" id="email" placeholder="you@example.com" autocomplete="email"><button class="btn alt" id="sendOtp">Send code</button></div>
+    <div id="otpBox" hidden><label for="otp">6-digit code</label>
+    <div class="row"><input type="text" id="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code"><button class="btn" id="verify">Verify</button></div></div>
+    <p class="msg" id="authMsg" role="status"></p>
+  </div>
+</section>
 
-    <!-- ======================================================================
-         SCREEN 1: FIRST PAGE (STORY, GUIDE, PERSONAL NOTE & ENTER BUTTON)
-         ====================================================================== -->
-    <section id="screen-landing" class="screen active">
-      
-      <!-- Banner shown automatically if Partner 2 opens a shared ?code=OCT-xxxx link -->
-      <div id="incoming-code-banner" class="incoming-code-banner hidden">
-        <span class="pulse-heart">💌</span>
-        <div>
-          <strong>Secret Code Detected (<span id="banner-code-text"></span>)</strong>
-          <p>Your partner has already taken their 5 poses and is waiting for you inside the booth!</p>
-        </div>
+<section id="s-booth" class="screen" hidden>
+  <div class="card wide">
+    <h2 id="bTitle">Take your five poses</h2>
+    <p style="color:var(--soft)">Pose <span id="pn">1</span> of 5. Tap any thumbnail to retake that one.</p>
+    <div class="stage" id="stage">
+      <div class="cam" id="refBox" hidden><span class="tag">Their pose <span id="rn">1</span></span><img id="refImg" alt="Your partner's pose"></div>
+      <div class="cam"><span class="tag">You</span><video id="vid" class="mir" autoplay playsinline muted></video><div id="count" hidden>3</div></div>
+    </div>
+    <div class="ctl">
+      <button class="btn" id="snap">Take pose</button>
+      <button class="btn alt" id="auto">Auto-shoot all 5</button>
+      <button class="btn alt" id="flip">Flip mirror</button>
+      <label class="btn alt" style="margin:0;cursor:pointer">Upload photo<input type="file" id="up" accept="image/*" hidden></label>
+    </div>
+    <div class="slots" id="slots"></div>
+    <label for="city">Your city (printed on the strip)</label>
+    <input type="text" id="city" maxlength="20" placeholder="Delhi">
+    <label for="note">Private note (your partner sees it only in the email)</label>
+    <textarea id="note" rows="2" maxlength="280"></textarea>
+    <p class="msg" id="bMsg" role="status"></p>
+    <button class="btn" id="finish" disabled>Continue</button>
+  </div>
+</section>
+
+<section id="s-share" class="screen" hidden>
+  <div class="card">
+    <h2>Your poses are saved</h2>
+    <p class="lead" style="margin:.3rem 0">Send this to your partner. When they join, your poses appear next to their camera.</p>
+    <div class="code" id="gcode">PHOTOBOOTH-0000</div>
+    <label for="link">Link</label>
+    <div class="row"><input type="text" id="link" readonly><button class="btn" id="copy">Copy link</button></div>
+    <p class="msg" id="shMsg"></p>
+  </div>
+</section>
+
+<section id="s-studio" class="screen" hidden>
+  <div class="card wide">
+    <h2>Style your strip</h2>
+    <div class="studio">
+      <canvas id="strip" width="840" height="1760" aria-label="Strip preview"></canvas>
+      <div>
+        <label>Filter</label><div class="pills" id="fp"></div>
+        <label>Frame</label><div class="pills" id="frp"></div>
+        <label for="cap">Caption</label>
+        <input type="text" id="cap" maxlength="55" value="two cities, one strip">
+        <p class="msg" id="stMsg" role="status"></p>
+        <button class="btn" id="send" style="width:100%">Send the strip to us both</button>
       </div>
-
-      <div class="hero-card">
-        <p class="eyebrow">A VIRTUAL PHOTOBOOTH FOR TWO HEARTS APART</p>
-        <h1 class="hero-title">
-          Five poses across the miles.<br />
-          <em>One strip developed in your inbox.</em>
-        </h1>
-        <p class="hero-subtitle">
-          Have you all also been thinking about doing something fun and proably romantic such as those famous photobooth photos? Well no need to be just thinking i got ur backs with this website for the same exact thing!!!
-        </p>
-
-        <!-- How Everything Works Guide -->
-        <div class="guide-grid">
-          <div class="guide-step">
-            <span class="step-num">01</span>
-            <h3>Verify & Step Inside</h3>
-            <p>Sign in with your Gmail using a quick 6-digit one-time code so your photos and secret code stay uniquely tied to you two.</p>
-          </div>
-
-          <div class="guide-step">
-            <span class="step-num">02</span>
-            <h3>Partner 1 Takes 5 Poses</h3>
-            <p>Snap your 5 photobooth poses from your phone, laptop, tablet, or PC, seal a hidden love note, and get your secret shareable link.</p>
-          </div>
-
-          <div class="guide-step">
-            <span class="step-num">03</span>
-            <h3>Partner 2 Matches Beside You</h3>
-            <p>When your partner opens your link, your 5 poses appear right beside their live camera so you can complete half-hearts and match poses.</p>
-          </div>
-
-          <div class="guide-step">
-            <span class="step-num">04</span>
-            <h3>Darkroom Filters & Gmail Delivery</h3>
-            <p>The second partner picks the vintage filter and custom bottom text, hits submit, and within 5–10 minutes both Gmails receive the developed strip & sealed notes.</p>
-          </div>
-        </div>
-
-        <!-- Enter Photobooth Call-To-Action with Animated Pointing Arrow -->
-        <div class="enter-cta-zone">
-          <p class="arrow-helper-text">Click the button below to step behind the curtain</p>
-          <div class="bouncing-arrow" aria-hidden="true">↓</div>
-          <button id="enter-booth-btn" class="primary-btn enter-booth-btn">
-            Enter Photobooth ✨
-          </button>
-        </div>
-
-        <!-- Personal Note on the Bottom-Left Side of the First Page -->
-        <div class="first-page-bottom-row">
-          <p class="creator-personal-note">
-            my long distance ended pretty badly but i wish the best for you both i hope you all can meetup and then go to an actual photobooth but let this one suffice until then!!
-          </p>
-        </div>
-      </div>
-
-      <!-- Very Bottom Footer Links: Request Your Data & Admin Portal -->
-      <footer class="landing-footer">
-        <button class="footer-link-btn" id="open-recover-modal-btn">Request Your Data / Lost Photos</button>
-        <span class="footer-sep">•</span>
-        <button class="footer-link-btn" id="open-admin-modal-btn">Admin Portal</button>
-      </footer>
-    </section>
-
-    <!-- ======================================================================
-         SCREEN 2: GMAIL OTP LOGIN & PARTNER ROLE SELECTION
-         ====================================================================== -->
-    <section id="screen-auth" class="screen">
-      <div class="glass-card auth-card">
-        <p class="eyebrow">STEP 1 • VERIFY YOUR GMAIL</p>
-        <h2 class="section-title">Whose turn is it in the booth?</h2>
-        <p class="section-desc">
-          We verify your Gmail with a one-time password so your session JSON and photo strip never get mixed up with anyone else's.
-        </p>
-
-        <!-- Role Toggle -->
-        <div class="role-selector">
-          <button type="button" class="role-tab active" id="role-partner1-btn" onclick="selectRole('partner1')">
-            <strong>I’m Partner 1</strong>
-            <span>Starting a new 5-pose strip</span>
-          </button>
-          <button type="button" class="role-tab" id="role-partner2-btn" onclick="selectRole('partner2')">
-            <strong>I’m Partner 2</strong>
-            <span>I have a Secret Code / Link</span>
-          </button>
-        </div>
-
-        <!-- Secret Code Input (Visible for Partner 2) -->
-        <div id="secret-code-input-group" class="form-group hidden">
-          <label for="secret-code-input">Partner 1’s Secret Code</label>
-          <input type="text" id="secret-code-input" placeholder="e.g. OCT-4829" class="text-input code-field" />
-        </div>
-
-        <!-- Gmail Address Input -->
-        <div class="form-group">
-          <label for="user-email-input">Your Gmail Address</label>
-          <div class="input-with-btn">
-            <input type="email" id="user-email-input" placeholder="you@gmail.com" class="text-input" />
-            <button type="button" id="send-otp-btn" class="secondary-btn">Send OTP</button>
-          </div>
-        </div>
-
-        <!-- OTP Input (Shown after sending OTP) -->
-        <div id="otp-verify-group" class="form-group hidden">
-          <label for="user-otp-input">Enter 6-Digit OTP from your Gmail</label>
-          <div class="input-with-btn">
-            <input type="text" id="user-otp-input" maxlength="6" placeholder="123456" class="text-input otp-field" />
-            <button type="button" id="verify-otp-btn" class="primary-btn">Verify & Enter</button>
-          </div>
-        </div>
-
-        <p id="auth-status-msg" class="status-msg"></p>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SCREEN 3: THE 5-POSE PHOTOBOOTH (SIDE-BY-SIDE POSE MATCHING)
-         ====================================================================== -->
-    <section id="screen-booth" class="screen">
-      <div class="glass-card booth-card">
-        <div class="booth-top-bar">
-          <div>
-            <p class="eyebrow" id="booth-role-badge">PARTNER 1 • RECORDING 5 POSES</p>
-            <h2 class="section-title" id="booth-heading">Strike Your 5 Poses</h2>
-          </div>
-          <div class="pose-counter-pill">
-            Pose <span id="current-pose-num">1</span> of 5
-          </div>
-        </div>
-
-        <!-- Side-by-Side Stage: Partner 1's Pose (Shown to Partner 2) + Live Camera -->
-        <div class="booth-stage" id="booth-stage">
-          
-          <!-- Partner 1's Reference Pose Box (Visible when Partner 2 is shooting) -->
-          <div id="partner1-reference-box" class="reference-cam-box hidden">
-            <div class="cam-label">Partner 1’s Pose #<span id="ref-pose-num">1</span></div>
-            <img id="partner1-ref-img" src="" alt="Partner 1 Pose" />
-            <div class="half-heart-hint">Match their pose right beside you →</div>
-          </div>
-
-          <!-- Active User's Live Webcam Box -->
-          <div class="live-cam-box">
-            <div class="cam-label">Your Camera • Pose #<span id="live-pose-num">1</span></div>
-            <video id="webcam-video" autoplay playsinline muted class="mirrored"></video>
-            <div id="countdown-overlay" class="countdown-overlay hidden">3</div>
-            <div class="alignment-guide-line" title="Edge alignment guide"></div>
-          </div>
-
-        </div>
-
-        <!-- Camera Controls -->
-        <div class="camera-controls">
-          <button type="button" id="snap-pose-btn" class="primary-btn snap-btn">
-            📸 Snap Pose #<span id="snap-btn-pose-num">1</span> (3s Timer)
-          </button>
-          <button type="button" id="auto-5-poses-btn" class="secondary-btn">
-            ⚡ Auto-Shoot All 5 Poses
-          </button>
-          <button type="button" id="flip-mirror-btn" class="ghost-btn" title="Flip Mirror">
-            🪞 Flip Mirror
-          </button>
-          <label class="ghost-btn upload-fallback-label" title="Upload photo if camera is unavailable">
-            📁 Upload Photo Instead
-            <input type="file" id="upload-pose-input" accept="image/*" class="hidden" />
-          </label>
-        </div>
-
-        <!-- 5 Pose Thumbnails (Click any slot to retake that single pose!) -->
-        <div class="pose-strip-preview-bar">
-          <p class="small-hint">Taken Poses (Click any pose 1–5 below to retake just that shot):</p>
-          <div class="pose-slots-grid" id="pose-slots-grid">
-            <div class="pose-slot active" data-index="0" onclick="selectPoseSlot(0)"><span>Pose 1</span><img id="thumb-0" class="hidden" /></div>
-            <div class="pose-slot" data-index="1" onclick="selectPoseSlot(1)"><span>Pose 2</span><img id="thumb-1" class="hidden" /></div>
-            <div class="pose-slot" data-index="2" onclick="selectPoseSlot(2)"><span>Pose 3</span><img id="thumb-2" class="hidden" /></div>
-            <div class="pose-slot" data-index="3" onclick="selectPoseSlot(3)"><span>Pose 4</span><img id="thumb-3" class="hidden" /></div>
-            <div class="pose-slot" data-index="4" onclick="selectPoseSlot(4)"><span>Pose 5</span><img id="thumb-4" class="hidden" /></div>
-          </div>
-        </div>
-
-        <!-- City Stamp & Secret Sealed Letter -->
-        <div class="personalize-notes-box">
-          <div class="form-group">
-            <label for="user-city-input">Your City or Initials (for the vintage film stamp)</label>
-            <input type="text" id="user-city-input" maxlength="20" placeholder="e.g. NYC, DELHI, or A." class="text-input" />
-          </div>
-          <div class="form-group">
-            <label for="user-secret-note">💌 Secret Sealed Note for your partner (kept hidden until the email arrives!)</label>
-            <textarea id="user-secret-note" rows="2" maxlength="280" placeholder="Write something sweet they'll only see when the film develops in your Gmail..." class="text-input"></textarea>
-          </div>
-        </div>
-
-        <p id="booth-status-msg" class="status-msg"></p>
-
-        <div class="booth-footer-actions">
-          <button type="button" id="finish-poses-btn" class="primary-btn large-btn" disabled>
-            Lock In My 5 Poses →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SCREEN 4A: PARTNER 1 SHARE LINK & SECRET CODE SCREEN
-         ====================================================================== -->
-    <section id="screen-share" class="screen">
-      <div class="glass-card share-card">
-        <div class="success-icon">💌</div>
-        <p class="eyebrow">PARTNER 1 COMPLETE • SAVED TO DATABASE</p>
-        <h2 class="section-title">Your 5 poses are locked in!</h2>
-        <p class="section-desc">
-          Send this link (or Secret Code) to your partner. When they open it, your 5 poses will show up right next to their camera so they can take their 5 matching poses!
-        </p>
-
-        <div class="secret-code-display-box">
-          <span class="code-label">YOUR SECRET LINKING CODE</span>
-          <div id="generated-secret-code" class="big-secret-code">OCT-0000</div>
-        </div>
-
-        <div class="form-group">
-          <label>Direct Share Link for Your Partner</label>
-          <div class="input-with-btn">
-            <input type="text" id="shareable-link-input" readonly class="text-input" />
-            <button type="button" id="copy-link-btn" class="primary-btn">Copy Link</button>
-          </div>
-        </div>
-
-        <p class="small-hint" style="margin-top:18px;">
-          Once your partner finishes their 5 poses and hits submit, both of your Gmails will automatically receive the developed photobooth strip and your sealed letters!
-        </p>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SCREEN 4B: PARTNER 2 DARKROOM STUDIO (FILTERS & CUSTOM STRIP TEXT)
-         ====================================================================== -->
-    <section id="screen-studio" class="screen">
-      <div class="glass-card studio-card">
-        <p class="eyebrow">FINAL STEP • THE DARKROOM STUDIO</p>
-        <h2 class="section-title">Customize Your Photobooth Strip</h2>
-        <p class="section-desc">
-          Pick a vintage film filter, choose your border tone, and write the custom text you want printed at the bottom of your photobooth strip.
-        </p>
-
-        <div class="studio-layout">
-          <!-- Left: Live Rendered Photobooth Strip Canvas -->
-          <div class="strip-canvas-preview-wrap">
-            <canvas id="final-strip-canvas" width="840" height="1760"></canvas>
-          </div>
-
-          <!-- Right: Filter, Frame Color & Custom Text Controls -->
-          <div class="studio-controls-panel">
-            
-            <div class="form-group">
-              <label>1. Choose Photobooth Film Filter</label>
-              <div class="filter-pills" id="filter-pills">
-                <button type="button" class="filter-pill active" data-filter="original" onclick="setStripFilter('original')">✨ Original Warm</button>
-                <button type="button" class="filter-pill" data-filter="greyish" onclick="setStripFilter('greyish')">🖤 Classic Greyish (B&W)</button>
-                <button type="button" class="filter-pill" data-filter="october" onclick="setStripFilter('october')">🍂 Warm Vintage Sepia</button>
-                <button type="button" class="filter-pill" data-filter="rosewood" onclick="setStripFilter('rosewood')">🌹 Soft Rosewood</button>
-                <button type="button" class="filter-pill" data-filter="retro90s" onclick="setStripFilter('retro90s')">🎞️ 90s Film Contrast</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label>2. Choose Strip Frame Border</label>
-              <div class="filter-pills" id="frame-pills">
-                <button type="button" class="filter-pill active" data-frame="#fcf7f2" onclick="setStripFrame('#fcf7f2', '#2e1b17')">Cream Paper</button>
-                <button type="button" class="filter-pill" data-frame="#181312" onclick="setStripFrame('#181312', '#f5ebe4')">Film Noir Black</button>
-                <button type="button" class="filter-pill" data-frame="#f3dfe0" onclick="setStripFrame('#f3dfe0', '#3d1e20')">Dusty Rose</button>
-                <button type="button" class="filter-pill" data-frame="#36221d" onclick="setStripFrame('#36221d', '#f7ece4')">Dark Espresso</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="custom-strip-text-input">3. Custom Text on Bottom of Photobooth Strip</label>
-              <input type="text" id="custom-strip-text-input" maxlength="55" value="we fell in love in october" placeholder="Write anything for your strip..." class="text-input" oninput="renderFinalPhotoboothStrip()" />
-            </div>
-
-            <p id="studio-status-msg" class="status-msg"></p>
-
-            <button type="button" id="submit-final-strip-btn" class="primary-btn large-btn" style="width:100%;margin-top:12px;">
-              💌 Submit & Send to Our Gmails
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SCREEN 5: DEVELOPING IN GMAIL SUCCESS SCREEN (5–10 MINS MESSAGE)
-         ====================================================================== -->
-    <section id="screen-developing" class="screen">
-      <div class="glass-card share-card">
-        <div class="developing-icon">🎞️</div>
-        <p class="eyebrow">DARKROOM FILM DEVELOPING</p>
-        <h2 class="section-title">Check your Gmail!</h2>
-        <p class="developing-main-copy">
-          See your Gmail — you will find your photobooth strip generated, developed, and sent to both of you via Gmail in the next <strong>5–10 minutes</strong>!
-        </p>
-        <p class="section-desc">
-          Both of your secret sealed notes and your high-resolution 5-pose strip are inside the email. Don’t forget to check your Inbox (or Promotions/Updates tab).
-        </p>
-        <button type="button" class="secondary-btn" onclick="window.location.href='/'">
-          ← Back to First Page
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ========================================================================
-       MODAL 1: REQUEST YOUR DATA / RECOVER LOST PHOTOS
-       ======================================================================== -->
-  <div id="modal-recover" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <button class="modal-close-btn" onclick="closeModal('modal-recover')">✕</button>
-      <p class="eyebrow">DATA RECOVERY & SUPPORT</p>
-      <h3>Request Your Previous Photobooth Strips</h3>
-      <p class="modal-desc">
-        Accidentally deleted your email? Verify your Gmail with a quick OTP and we’ll automatically find and re-send every photobooth strip linked to your address (or forward your request to us).
-      </p>
-
-      <div class="form-group">
-        <label>Your Gmail Address</label>
-        <div class="input-with-btn">
-          <input type="email" id="recover-email-input" placeholder="you@gmail.com" class="text-input" />
-          <button type="button" id="recover-send-otp-btn" class="secondary-btn">Send OTP</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>6-Digit Verification OTP</label>
-        <input type="text" id="recover-otp-input" maxlength="6" placeholder="123456" class="text-input" />
-      </div>
-
-      <div class="form-group">
-        <label>Optional Note / Request for Admin</label>
-        <textarea id="recover-msg-input" rows="2" placeholder="Leave blank to just auto-resend your previous photos, or write a message..." class="text-input"></textarea>
-      </div>
-
-      <p id="recover-status-msg" class="status-msg"></p>
-      <button type="button" id="recover-submit-btn" class="primary-btn" style="width:100%;">
-        Verify & Send My Previous Photos
-      </button>
     </div>
   </div>
+</section>
 
-  <!-- ========================================================================
-       MODAL 2: UNHACKABLE ADMIN PORTAL (SERVER-SIDE GMAIL OTP)
-       ======================================================================== -->
-  <div id="modal-admin" class="modal-backdrop hidden">
-    <div class="modal-card admin-modal-card">
-      <button class="modal-close-btn" onclick="closeModal('modal-admin')">✕</button>
-      <p class="eyebrow">PROTECTED SERVER-SIDE AUTH</p>
-      <h3>loveee.lol Admin Portal</h3>
-
-      <!-- Admin Login View -->
-      <div id="admin-login-view">
-        <p class="modal-desc">
-          Zero passwords are stored in the website code. Enter the authorized Admin Gmail to receive a server-side 6-digit login OTP.
-        </p>
-        <div class="form-group">
-          <label>Admin Gmail</label>
-          <div class="input-with-btn">
-            <input type="email" id="admin-email-input" placeholder="admin@gmail.com" class="text-input" />
-            <button type="button" id="admin-send-otp-btn" class="secondary-btn">Send Admin OTP</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Admin 6-Digit OTP</label>
-          <div class="input-with-btn">
-            <input type="text" id="admin-otp-input" maxlength="6" placeholder="123456" class="text-input" />
-            <button type="button" id="admin-verify-btn" class="primary-btn">Unlock Portal</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Admin Dashboard View (Unlocked only after Server OTP verification) -->
-      <div id="admin-dashboard-view" class="hidden">
-        <div class="admin-stats-row">
-          <div class="stat-box">
-            <span class="stat-num" id="admin-total-users">0</span>
-            <span class="stat-label">Saved User Gmails</span>
-          </div>
-          <div class="stat-box">
-            <span class="stat-num" id="admin-total-sessions">0</span>
-            <span class="stat-label">Photobooth Sessions</span>
-          </div>
-        </div>
-
-        <!-- Master Saved Gmails List -->
-        <div class="admin-section">
-          <div class="admin-section-header">
-            <h4>All Saved User Gmails (all_users_emails.json)</h4>
-            <button type="button" id="copy-all-emails-btn" class="secondary-btn small-btn">📋 Copy All Emails</button>
-          </div>
-          <div id="admin-emails-list" class="admin-scroll-box"></div>
-        </div>
-
-        <!-- Saved Sessions Archive -->
-        <div class="admin-section">
-          <h4>Photobooth Sessions Archive</h4>
-          <div id="admin-sessions-list" class="admin-scroll-box"></div>
-        </div>
-
-        <!-- Product Announcement Broadcast Mailer -->
-        <div class="admin-section">
-          <h4>📢 Send Product / Website Announcement to All Saved Gmails</h4>
-          <input type="text" id="broadcast-subject" placeholder="Email Subject (e.g. We just launched something new!)" class="text-input" style="margin-bottom:8px;" />
-          <textarea id="broadcast-message" rows="3" placeholder="Write your announcement message to everyone..." class="text-input" style="margin-bottom:8px;"></textarea>
-          <button type="button" id="send-broadcast-btn" class="primary-btn small-btn">Send Announcement to All Users</button>
-        </div>
-      </div>
-
-      <p id="admin-status-msg" class="status-msg"></p>
-    </div>
+<section id="s-done" class="screen" hidden>
+  <div class="card" style="text-align:center">
+    <h2>Check your inbox</h2>
+    <p class="lead" style="margin:.5rem auto 1.4rem">Your strip and both private notes are on the way. If it isn't there in a few minutes, look in spam or Promotions.</p>
+    <button class="btn alt" onclick="location.href='/'">Back to start</button>
   </div>
+</section>
+</main>
+</div>
 
-  <script src="app.js"></script>
+<dialog id="dlg">
+  <h2>Resend my strips</h2>
+  <p style="color:var(--soft);font-size:.92rem">Verify your email and we'll send every finished strip linked to it.</p>
+  <label for="rEmail">Your email</label>
+  <div class="row"><input type="email" id="rEmail"><button class="btn alt" id="rSend">Send code</button></div>
+  <label for="rOtp">6-digit code</label><input type="text" id="rOtp" maxlength="6" inputmode="numeric">
+  <p class="msg" id="rMsg" role="status"></p>
+  <div class="row"><button class="btn" id="rGo">Resend</button><button class="btn alt" id="rClose">Close</button></div>
+</dialog>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbyvEaJWNzlAZ4oSJeaJ7BFn0aW8R_rct7UEbg5YqoYWJ8xRz9G4-gETkN0I4Mkm_kac4w/exec";
+const $=id=>document.getElementById(id);
+const S={role:1,email:"",code:"",idx:0,mine:Array(5).fill(null),ref:[],refCity:"HERE",mirror:true,stream:null,filter:"none",frame:["#fcf7f2","#2e1b17"]};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+async function api(p){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)});
+  return r.json();
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!==id);
+  if(id!=="s-booth")stopCam();
+  scrollTo(0,0);
+}
+function busy(btn,text,fn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent=text;
+  return fn().finally(()=>{btn.disabled=false;btn.textContent=old});
+}
+
+/* Music: starts on Enter click (a user gesture, so browsers allow it), fades in, remembers mute */
+const au=$("bgm"),mb=$("music");let muted=store.get("muted")==="1";
+function paint(){const on=!au.paused;mb.textContent=on?"Music on":"Music off";mb.setAttribute("aria-pressed",on)}
+function startMusic(){
+  if(muted)return paint();
+  au.volume=0;
+  au.play().then(()=>{let v=0;const t=setInterval(()=>{v=Math.min(.3,v+.02);au.volume=v;if(v>=.3)clearInterval(t)},120);paint()}).catch(()=>{});
+}
+mb.onclick=()=>{
+  if(au.paused){muted=false;au.volume=.3;au.play().then(paint)}else{muted=true;au.pause();paint()}
+  store.set("muted",muted?"1":"0");
+};
+au.addEventListener("error",()=>{mb.hidden=true});
+au.addEventListener("play",paint);au.addEventListener("pause",paint);
+
+$("enter").onclick=()=>{$("gate").hidden=true;mb.hidden=false;au.load();startMusic();paint()};
+$("home").onclick=()=>show("s-home");
+
+/* Home & auth */
+function setRole(r){
+  S.role=r;
+  $("r1").setAttribute("aria-pressed",r===1);$("r2").setAttribute("aria-pressed",r===2);
+  $("codeBox").hidden=r===1;
+}
+$("start").onclick=()=>{setRole(1);show("s-auth")};
+$("have").onclick=()=>{setRole(2);show("s-auth")};
+$("r1").onclick=()=>setRole(1);$("r2").onclick=()=>setRole(2);
+const urlCode=new URLSearchParams(location.search).get("code");
+if(urlCode){
+  const c=urlCode.trim().toUpperCase();S.code=c;
+  $("banner").hidden=false;$("bcode").textContent=c;$("codeIn").value=c;
+  $("start").textContent="Join the booth";$("start").onclick=()=>{setRole(2);show("s-auth")};
+}
+
+$("sendOtp").onclick=()=>{
+  const email=$("email").value.trim(),m=$("authMsg");
+  if(!/^\S+@\S+\.\S+$/.test(email)){m.textContent="Enter a valid email address.";return}
+  if(S.role===2&&!$("codeIn").value.trim()){m.textContent="Enter your partner's code first.";return}
+  busy($("sendOtp"),"Sending…",async()=>{
+    try{const r=await api({action:"send_otp",email});m.textContent=r.message;if(r.success)$("otpBox").hidden=false}
+    catch(e){m.textContent="Couldn't reach the server. Check your connection and try again."}
+  });
+};
+$("verify").onclick=()=>{
+  const email=$("email").value.trim(),otp=$("otp").value.trim(),m=$("authMsg");
+  if(otp.length!==6){m.textContent="Enter the 6-digit code from your email.";return}
+  busy($("verify"),"Verifying…",async()=>{
+    try{
+      const v=await api({action:"verify_otp",email,otp});
+      if(!v.success){m.textContent=v.message;return}
+      S.email=v.email;
+      if(S.role===2){
+        S.code=$("codeIn").value.trim().toUpperCase();
+        const s=await api({action:"get_session",secretCode:S.code,email:S.email});
+        if(!s.success){m.textContent=s.message;return}
+        S.ref=s.partner1Photos||[];S.refCity=s.partner1City||"HERE";
+      }
+      enterBooth();
+    }catch(e){m.textContent="Something went wrong. Please try again."}
+  });
+};
+
+/* Booth */
+const slots=$("slots");
+for(let i=0;i<5;i++){
+  const b=document.createElement("button");b.className="slot";b.dataset.i=i;
+  b.setAttribute("aria-label","Pose "+(i+1));b.innerHTML="<span>"+(i+1)+"</span>";
+  b.onclick=()=>pick(i);slots.appendChild(b);
+}
+function pick(i){
+  S.idx=i;
+  $("pn").textContent=$("rn").textContent=i+1;
+  slots.querySelectorAll(".slot").forEach((s,k)=>s.setAttribute("aria-pressed",k===i));
+  if(S.role===2&&S.ref[i])$("refImg").src=S.ref[i];
+}
+async function enterBooth(){
+  show("s-booth");
+  const two=S.role===2;
+  $("stage").classList.toggle("two",two);$("refBox").hidden=!two;
+  $("bTitle").textContent=two?"Match their five poses":"Take your five poses";
+  $("finish").textContent=two?"Continue to styling":"Save and get my link";
+  pick(0);
+  try{
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:960},facingMode:"user"},audio:false});
+    $("vid").srcObject=S.stream;
+  }catch(e){$("bMsg").textContent="Camera access was blocked. Allow it in your browser settings, or use Upload photo."}
+}
+function stopCam(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
+
+function grab(src,mirror){
+  const c=document.createElement("canvas");c.width=560;c.height=420;
+  const x=c.getContext("2d");
+  const w=src.videoWidth||src.naturalWidth||560,h=src.videoHeight||src.naturalHeight||420,r=4/3;
+  let sw=w,sh=h,sx=0,sy=0;
+  if(w/h>r){sw=h*r;sx=(w-sw)/2}else{sh=w/r;sy=(h-sh)/2}
+  if(mirror){x.translate(c.width,0);x.scale(-1,1)}
+  x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.74);
+}
+function save(i,url){
+  S.mine[i]=url;
+  const s=slots.children[i];
+  s.querySelector("img")?.remove();
+  const im=document.createElement("img");im.src=url;im.alt="Pose "+(i+1);s.appendChild(im);
+  $("finish").disabled=S.mine.some(p=>!p);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function shoot(i){
+  pick(i);const c=$("count");c.hidden=false;
+  for(let n=3;n>0;n--){c.textContent=n;await wait(850)}
+  c.hidden=true;
+  save(i,grab($("vid"),S.mirror));
+  const next=S.mine.findIndex(p=>!p);if(next>-1)pick(next);
+}
+$("snap").onclick=()=>busy($("snap"),"Get ready…",()=>shoot(S.idx));
+$("auto").onclick=async()=>{
+  $("auto").disabled=$("snap").disabled=true;
+  for(let i=0;i<5;i++){await shoot(i);if(i<4)await wait(700)}
+  $("auto").disabled=$("snap").disabled=false;
+};
+$("flip").onclick=()=>{S.mirror=!S.mirror;$("vid").classList.toggle("mir",S.mirror)};
+$("up").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const im=new Image();im.onload=()=>{save(S.idx,grab(im,false));URL.revokeObjectURL(im.src)};
+  im.src=URL.createObjectURL(f);e.target.value="";
+};
+$("finish").onclick=()=>{
+  if(S.role===2){show("s-studio");return render()}
+  const m=$("bMsg");
+  busy($("finish"),"Saving…",async()=>{
+    try{
+      const r=await api({action:"create_session",email:S.email,city:$("city").value.trim()||"HERE",secretNote:$("note").value.trim(),photos:S.mine});
+      if(!r.success){m.textContent=r.message;return}
+      S.code=r.secretCode;
+      $("gcode").textContent=r.secretCode;
+      $("link").value=location.origin+"/?code="+encodeURIComponent(r.secretCode);
+      show("s-share");
+    }catch(e){m.textContent="Couldn't save your poses. Check your connection and try again."}
+  });
+};
+$("copy").onclick=async()=>{
+  const url=$("link").value;
+  try{
+    if(navigator.share){await navigator.share({title:"Join my photobooth strip",text:"Match my poses on loveee.lol",url})}
+    else{await navigator.clipboard.writeText(url);$("shMsg").textContent="Link copied."}
+  }catch(e){$("link").select();$("shMsg").textContent="Press copy on the selected link."}
+};
+
+/* Studio: filters are applied per pixel so they also work in Safari/iOS */
+const FILTERS={
+  none:["Original",null],
+  mono:["Black and white",(r,g,b)=>{const y=.3*r+.59*g+.11*b;return[y,y,y]}],
+  sepia:["Warm sepia",(r,g,b)=>[.393*r+.769*g+.189*b,.349*r+.686*g+.168*b,.272*r+.534*g+.131*b]],
+  rose:["Rosewood",(r,g,b)=>[r*1.05+12,g*.95+4,b+10]],
+  film:["90s film",(r,g,b)=>{const c=v=>(v-128)*1.2+128;return[c(r)+8,c(g)+2,c(b)-6]}]
+};
+const FRAMES=[["Cream","#fcf7f2","#2e1b17"],["Noir","#181312","#f5ebe4"],["Rose","#f3dfe0","#3d1e20"],["Espresso","#36221d","#f7ece4"]];
+function pills(el,list,on,isOn){
+  el.innerHTML="";
+  list.forEach(item=>{
+    const b=document.createElement("button");b.textContent=item[0];
+    b.setAttribute("aria-pressed",isOn(item));b.onclick=()=>{on(item);pills(el,list,on,isOn);render()};
+    el.appendChild(b);
+  });
+}
+pills($("fp"),Object.entries(FILTERS).map(([k,v])=>[v[0],k]),it=>S.filter=it[1],it=>it[1]===S.filter);
+pills($("frp"),FRAMES,it=>S.frame=[it[1],it[2]],it=>it[1]===S.frame[0]);
+$("cap").oninput=()=>render();
+
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function tile(x,img,px,py,w,h){
+  if(!img)return;
+  x.drawImage(img,px,py,w,h);
+  const f=FILTERS[S.filter][1];if(!f)return;
+  const d=x.getImageData(px,py,w,h),a=d.data;
+  for(let i=0;i<a.length;i+=4){const o=f(a[i],a[i+1],a[i+2]);a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2]}
+  x.putImageData(d,px,py);
+}
+let imgs=null;
+async function render(){
+  const cv=$("strip"),x=cv.getContext("2d"),W=cv.width,H=cv.height;
+  if(!imgs)imgs=await Promise.all([...S.ref,...S.mine].map(load));
+  x.fillStyle=S.frame[0];x.fillRect(0,0,W,H);
+  x.fillStyle=S.frame[1];x.textAlign="center";
+  x.globalAlpha=.25;x.strokeStyle=S.frame[1];x.lineWidth=2;x.strokeRect(20,20,W-40,H-40);x.globalAlpha=1;
+  const c1=(S.refCity||"HERE").toUpperCase(),c2=($("city").value.trim()||"THERE").toUpperCase();
+  const date=new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  x.font="600 20px 'DM Sans',sans-serif";x.fillText(c1+"  &  "+c2+"   "+date,W/2,62);
+  const mx=44,gap=16,pw=(W-mx*2-gap)/2,ph=276;
+  for(let r=0;r<5;r++){
+    const y=90+r*(ph+20);
+    tile(x,imgs[r],mx,y,pw,ph);
+    tile(x,imgs[5+r],mx+pw+gap,y,pw,ph);
+  }
+  const cap=$("cap").value.trim()||"two cities, one strip";
+  x.font="italic 400 40px 'Fraunces',Georgia,serif";x.fillText("\u201C"+cap+"\u201D",W/2,H-102);
+  x.globalAlpha=.7;x.font="500 16px 'DM Sans',sans-serif";x.fillText("loveee.lol  \u2022  "+S.code,W/2,H-52);x.globalAlpha=1;
+}
+$("send").onclick=()=>{
+  const m=$("stMsg");
+  busy($("send"),"Sending…",async()=>{
+    try{
+      await render();
+      const r=await api({action:"complete_session",secretCode:S.code,email:S.email,
+        city:$("city").value.trim()||"THERE",secretNote:$("note").value.trim(),photos:S.mine,
+        customCaption:$("cap").value.trim(),filterUsed:S.filter,finalStripBase64:$("strip").toDataURL("image/png")});
+      if(!r.success){m.textContent=r.message;return}
+      show("s-done");
+    }catch(e){m.textContent="Couldn't send your strip. Check your connection and try again."}
+  });
+};
+
+/* Resend dialog */
+const dlg=$("dlg");
+$("recover").onclick=()=>dlg.showModal();$("rClose").onclick=()=>dlg.close();
+$("rSend").onclick=()=>busy($("rSend"),"Sending…",async()=>{
+  try{const r=await api({action:"send_otp",email:$("rEmail").value.trim()});$("rMsg").textContent=r.message}
+  catch(e){$("rMsg").textContent="Couldn't reach the server."}
+});
+$("rGo").onclick=()=>busy($("rGo"),"Working…",async()=>{
+  try{const r=await api({action:"recover_data",email:$("rEmail").value.trim(),otp:$("rOtp").value.trim(),message:""});$("rMsg").textContent=r.message}
+  catch(e){$("rMsg").textContent="Couldn't reach the server."}
+});
+</script>
 </body>
 </html>
