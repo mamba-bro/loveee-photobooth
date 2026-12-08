@@ -84,7 +84,11 @@ const H = {
     if (!(await limit("ip-otp:" + ip, 15, 3600)) || !(await limit("em-otp:" + email, 5, 3600)))
       return fail(res, 429, "Too many codes requested. Try again in an hour.");
     const code = String(crypto.randomInt(100000, 1000000));
-    await sb.from("otps").upsert({ email, code_hash: hash(code, email), expires_at: new Date(Date.now() + 600000).toISOString(), attempts: 0 });
+    const { error: dbErr } = await sb.from("otps").upsert({ email, code_hash: hash(code, email), expires_at: new Date(Date.now() + 600000).toISOString(), attempts: 0 });
+    if (dbErr) {
+      console.error("otps upsert failed (check SUPABASE_URL / SUPABASE_SERVICE_KEY):", dbErr);
+      return fail(res, 500, "Server setup problem: we couldn't save your code. Please try again later.");
+    }
     const { error } = await resend.emails.send({
       from: FROM, to: [email], subject: "Your loveee.lol code: " + code,
       html: shell(`<p>Your one-time code is</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#7a2e3a">${code}</p><p>It expires in 10 minutes. If you didn't ask for it, you can ignore this email.</p>`)
@@ -97,9 +101,12 @@ const H = {
   "verify-otp": async ({ body, res, ip }) => {
     const email = clean(body.email), code = String(body.otp || "").trim();
     if (!(await limit("ip-ver:" + ip, 30, 3600))) return fail(res, 429, "Too many attempts. Try again later.");
-    const { data: row } = await sb.from("otps").select("*").eq("email", email).maybeSingle();
-    if (!row || new Date(row.expires_at) < new Date() || row.attempts >= 5)
+    const { data: row, error: selErr } = await sb.from("otps").select("*").eq("email", email).maybeSingle();
+    if (selErr) console.error("otps select failed (check SUPABASE_SERVICE_KEY):", selErr);
+    if (!row || new Date(row.expires_at) < new Date() || row.attempts >= 5) {
+      console.error("verify rejected:", !row ? "no code saved for this email" : row.attempts >= 5 ? "too many attempts" : "expired");
       return fail(res, 400, "That code is invalid or expired. Request a new one.");
+    }
     if (!crypto.timingSafeEqual(Buffer.from(hash(code, email)), Buffer.from(row.code_hash))) {
       await sb.from("otps").update({ attempts: row.attempts + 1 }).eq("email", email);
       return fail(res, 400, "Incorrect code.");
