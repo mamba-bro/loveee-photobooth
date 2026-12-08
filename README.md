@@ -73,4 +73,4 @@ Open `/admin.html` and log in with the email code sent to `ADMIN_EMAIL`. You can
 
 ## License
 
-All rights reserved unless you add a license file. If you want others to reuse the code, add an open-source license such as MIT. Third-party assets (the music) keep their own licenses.
+All rights reserved.
