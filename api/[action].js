@@ -61,12 +61,12 @@ async function logMail(kind, to, subject, status, session_id, error) {
   if (e) console.error("email_log insert failed", e);
 }
 
-async function sendStrip(s, to) {
+async function sendStrip(s, to, keepLine = "") {
   const html = shell(`<h2 style="font-weight:normal">Your strip is ready</h2>
 <p>${esc(s.p1_city)} &amp; ${esc(s.p2_city)}</p>
 <p><b>${esc(s.p1_city)} wrote:</b><br><i>${esc(s.p1_note || "(no note)")}</i></p>
 <p><b>${esc(s.p2_city)} wrote:</b><br><i>${esc(s.p2_note || "(no note)")}</i></p>
-<p>Your strip is attached to this email as a JPG.</p>`);
+<p>Your strip is attached to this email as a JPG.</p>${keepLine}`);
   const rcpts = [...new Set(to)], subject = `Your strip: ${s.p1_city} & ${s.p2_city}`;
   const { error } = await resend.emails.send({
     from: FROM, to: rcpts, subject, html,
@@ -151,8 +151,13 @@ const H = {
       caption: cut(body.customCaption, 55), filter: cut(body.filterUsed, 20), final_strip: body.finalStripBase64
     }).eq("id", norm(body.secretCode)).eq("status", "waiting").select().maybeSingle();
     if (error || !s) return fail(res, 409, "This session isn't available any more.");
-    try { await sendStrip(s, [s.p1_email, s.p2_email]); }
-    catch (e) { console.error(e); return res.json({ success: true, message: "Saved, but the email failed. Use 'My data' > Resend later." }); }
+    const keep = body.keep === true;
+    const keepLine = keep
+      ? `<p style="font-size:13px;color:#6b5456">We're keeping a copy for 30 days. You can delete it any time with "My data" on loveee.lol.</p>`
+      : `<p style="font-size:13px;color:#6b5456">We've deleted your photos, notes and strip from our servers, so please keep this email.</p>`;
+    try { await sendStrip(s, [s.p1_email, s.p2_email], keepLine); }
+    catch (e) { console.error(e); return res.json({ success: true, message: "Saved, but the email failed. We've kept your strip so you can resend it from 'My data'." }); }
+    if (!keep) await sb.from("sessions").delete().eq("id", s.id);
     res.json({ success: true, message: "Sent." });
   },
 
@@ -258,7 +263,21 @@ module.exports = async (req, res) => {
       await sb.from("otps").delete().lt("expires_at", now);
       await sb.from("rate").delete().lt("reset_at", now);
       await sb.from("email_log").delete().lt("created_at", cutoff);
-      return res.json({ success: true });
+      // One reminder email to Partner 1 if nobody has joined after ~24 hours.
+      const { data: waiting } = await sb.from("sessions").select("id,p1_email,p1_city").eq("status", "waiting").is("nudged_at", null)
+        .lt("created_at", new Date(Date.now() - 86400000).toISOString()).gt("created_at", cutoff).limit(40);
+      let nudged = 0;
+      for (const w of waiting || []) {
+        const link = `${SITE}/?code=${fmt(w.id)}`, subject = "Your partner hasn't joined your strip yet";
+        const { error } = await resend.emails.send({
+          from: FROM, to: [w.p1_email], subject,
+          html: shell(`<h2 style="font-weight:normal">Still waiting on your partner</h2><p>Your poses from ${esc(w.p1_city)} are saved. Send this link to your partner so they can match them:</p><p><a href="${link}">${link}</a></p><p>Your code: <b>${fmt(w.id)}</b></p><p style="font-size:13px;color:#6b5456">This is a one-time reminder. Your poses are deleted automatically 30 days after you made them.</p>`)
+        });
+        await logMail("nudge", w.p1_email, subject, error ? "failed" : "sent", w.id, error && JSON.stringify(error));
+        if (!error) { await sb.from("sessions").update({ nudged_at: new Date().toISOString() }).eq("id", w.id); nudged++; }
+        await new Promise(r => setTimeout(r, 600));
+      }
+      return res.json({ success: true, nudged });
     }
     const h = H[action];
     if (!h || req.method !== "POST") return fail(res, h ? 405 : 404, "Not found");
