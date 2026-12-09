@@ -74,6 +74,10 @@ dialog::backdrop{background:rgba(42,26,28,.55)}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.strip{order:-1;width:170px}.studio{grid-template-columns:1fr}.stage.two{grid-template-columns:1fr}.row{flex-wrap:wrap}.row .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script type="module">
+import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.js';
+inject();
+</script>
 </head>
 <body>
 <audio id="bgm" src="music.mp3" loop preload="none"></audio>
